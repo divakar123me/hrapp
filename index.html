@@ -277,6 +277,33 @@ tbody tr:hover{background:#FAFBFD;}
   .roster-grid{grid-template-columns:120px repeat(7,90px);overflow-x:auto;}
   .checkin-card{flex-direction:column;align-items:flex-start;}
 }
+.nav-badge{margin-left:auto;background:var(--coral);color:#fff;font-size:11px;font-weight:700;border-radius:20px;padding:1px 7px;min-width:20px;text-align:center;}
+.chat-wrap{display:grid;grid-template-columns:290px 1fr;gap:0;height:calc(100vh - 150px);min-height:460px;background:var(--card);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden;}
+.chat-list{border-right:1px solid var(--border);overflow-y:auto;background:#FAFBFD;}
+.chat-item{display:flex;align-items:center;gap:10px;padding:12px 14px;cursor:pointer;border-bottom:1px solid var(--border);}
+.chat-item:hover{background:#F3F6FC;}
+.chat-item.active{background:var(--teal-soft);}
+.chat-item .meta{flex:1;min-width:0;}
+.chat-item .nm{font-weight:600;font-size:13.5px;display:flex;justify-content:space-between;gap:6px;}
+.chat-item .pv{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px;}
+.chat-pane{display:flex;flex-direction:column;min-width:0;}
+.chat-head{padding:14px 18px;border-bottom:1px solid var(--border);font-family:'Space Grotesk';font-weight:700;font-size:15px;display:flex;align-items:center;gap:10px;}
+.chat-msgs{flex:1;overflow-y:auto;padding:16px 18px;background:var(--bg);display:flex;flex-direction:column;gap:10px;}
+.msg{max-width:72%;display:flex;flex-direction:column;gap:3px;}
+.msg.me{align-self:flex-end;align-items:flex-end;}
+.msg .who{font-size:11.5px;color:var(--muted);font-weight:600;}
+.msg .bubble{background:#fff;border:1px solid var(--border);padding:9px 12px;border-radius:12px;font-size:13.5px;line-height:1.5;white-space:pre-wrap;word-break:break-word;}
+.msg.me .bubble{background:var(--teal);color:#fff;border-color:var(--teal);}
+.msg .ts{font-size:10.5px;color:var(--muted);}
+.file-chip{display:inline-flex;align-items:center;gap:8px;margin-top:6px;padding:6px 10px;border-radius:8px;background:rgba(22,33,62,.06);font-size:12.5px;cursor:pointer;border:none;color:inherit;font-family:inherit;max-width:100%;}
+.msg.me .file-chip{background:rgba(255,255,255,.22);}
+.file-chip.removed{opacity:.6;cursor:default;}
+.chat-compose{display:flex;align-items:center;gap:8px;padding:12px 14px;border-top:1px solid var(--border);background:#fff;flex-wrap:wrap;}
+.chat-compose input[type=text]{flex:1;min-width:140px;padding:10px 12px;border-radius:9px;border:1.5px solid var(--border);font-size:14px;font-family:inherit;}
+.chat-compose input[type=text]:focus{outline:none;border-color:var(--teal);}
+.attach-pill{font-size:12px;background:var(--amber-soft);color:#B47A16;padding:4px 8px;border-radius:8px;display:none;max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.attach-pill.show{display:inline-block;}
+@media(max-width:900px){.chat-wrap{grid-template-columns:1fr;grid-template-rows:170px 1fr;height:calc(100vh - 130px);}.chat-list{border-right:none;border-bottom:1px solid var(--border);}.msg{max-width:88%;}}
 .menu-btn{display:none;background:none;border:none;padding:6px;}
 .menu-btn svg{width:22px;height:22px;}
 @media(max-width:900px){.menu-btn{display:flex;}}
@@ -312,7 +339,7 @@ tbody tr:hover{background:#FAFBFD;}
       </div>
       <div class="field">
         <label>Password</label>
-        <input type="password" placeholder="Any password works in this demo" value="••••••••">
+        <input type="password" id="login-password" placeholder="Enter your password" autocomplete="current-password">
       </div>
       <button class="btn btn-primary" onclick="doLogin()">Sign in →</button>
       <div class="login-note">This is a front-end prototype. Login, GPS geofencing and face match are simulated client-side — a production build needs a real auth/backend, a face-recognition API and server-verified GPS.</div>
@@ -344,6 +371,14 @@ tbody tr:hover{background:#FAFBFD;}
       <div class="nav-item" data-page="employees" id="nav-employees" onclick="goPage('employees')">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>
         Employees
+      </div>
+      <div class="nav-item" data-page="chat" onclick="goPage('chat')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+        Team Chat <span class="nav-badge" id="chat-badge" style="display:none">0</span>
+      </div>
+      <div class="nav-item" data-page="files" onclick="goPage('files')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M13 2v7h7"/></svg>
+        Files
       </div>
       <div class="spacer"></div>
       <div class="user-box">
@@ -393,7 +428,7 @@ tbody tr:hover{background:#FAFBFD;}
    what it needs first.
    ============================================================ */
 // Paste the Web app URL from Apps Script (Deploy > Manage deployments) between the quotes.
-const API = "https://script.google.com/macros/s/AKfycbwE1tq4qzmkQjtxvybhmMNg1k6b1sNBmlMkGd1f34wtJr3cwe-rxwKZ7fEnRN_RgG_98A/exec";
+const API = "https://script.google.com/macros/s/AKfycbwZJeoxUa5qhrAadKZ_HRoCD9nQA3AW29FO3VDX3KaK2trSw_UWfeYKQ7y4Zb5CPNLrlw/exec";
 
 // Login token issued by the Apps Script backend (kept in memory only, cleared on refresh/logout).
 let AUTH_TOKEN = null;
@@ -461,7 +496,7 @@ async function doLogin(){
   const btn = event.target;
   btn.disabled = true; btn.textContent = "Signing in…";
   try {
-    const { user, token } = await api("login", { method:"POST", body:{ role, empId } });
+    const { user, token } = await api("login", { method:"POST", body:{ role, empId, password: document.getElementById('login-password').value } });
     AUTH_TOKEN = token;
     currentUser = user;
     document.getElementById('login-screen').style.display='none';
@@ -472,6 +507,7 @@ async function doLogin(){
     document.getElementById('side-name').textContent = currentUser.name;
     document.getElementById('side-role').textContent = currentUser.isAdmin ? "Admin · HR Manager" : currentUser.role;
     goPage('dashboard');
+    startBadgePolling();
   } catch (err) {
     toast("Sign-in failed: " + err.message, "neg");
   } finally {
@@ -479,9 +515,11 @@ async function doLogin(){
   }
 }
 async function doLogout(){
+  stopChatPolling(); stopBadgePolling();
   try { await api("logout", { method:"POST" }); } catch {}
   AUTH_TOKEN = null;
   currentUser = null;
+  document.getElementById('login-password').value='';
   document.getElementById('login-screen').style.display='flex';
   document.getElementById('app').style.display='none';
 }
@@ -494,7 +532,10 @@ function goPage(page){
                     roster:["Roster Planning","Assign and manage shifts"],
                     attendance:["Attendance","GPS + face check-in / check-out"],
                     payroll:["Payroll", currentUser.isAdmin? "Salaries, bonuses, deductions and attendance ledger":"Your salary breakdown"],
-                    employees:["Employees","Manage the team"] };
+                    employees:["Employees","Manage the team"],
+                    chat:["Team Chat","Message your team and share files"],
+                    files:["Files","Shared company files"] };
+  stopChatPolling();
   document.getElementById('page-title').textContent = titles[page][0];
   document.getElementById('page-sub').textContent = titles[page][1];
   render();
@@ -543,12 +584,14 @@ async function render(){
     else if(currentPage==='attendance') c.innerHTML = await renderAttendance();
     else if(currentPage==='payroll') c.innerHTML = await renderPayroll();
     else if(currentPage==='employees') c.innerHTML = await renderEmployees();
+    else if(currentPage==='chat') c.innerHTML = renderChatShell();
+    else if(currentPage==='files') c.innerHTML = await renderFiles();
     afterRender();
   } catch (err) {
     c.innerHTML = errorHTML(err.message);
   }
 }
-function afterRender(){ /* hook for future per-page JS */ }
+function afterRender(){ if(currentPage==='chat') chatInit(); }
 
 /* ============================================================
    RING CHART (SVG)
@@ -1189,6 +1232,257 @@ async function saveNewEmployee(){
     toast("Couldn't add employee: " + err.message, "neg");
   }
 }
+
+
+/* ============================================================
+   SHARED HELPERS: escaping, files, timestamps
+   Everything users type (messages, file names) is escaped before it is
+   put into the page, so it can never run as HTML/script.
+   ============================================================ */
+function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g, ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch])); }
+const MAX_UPLOAD_BYTES = 5*1024*1024;
+function fmtSize(n){ n=Number(n)||0; return n<1024 ? n+" B" : n<1048576 ? (n/1024).toFixed(0)+" KB" : (n/1048576).toFixed(1)+" MB"; }
+function fmtStamp(s){
+  if(!s) return "";
+  const d = s.slice(0,10), t = s.slice(11,16);
+  if(d === fmtDate(new Date())) return t;
+  const dt = parseDate(d);
+  return dateLabel(dt)+" "+t;
+}
+function fileToPayload(file){
+  return new Promise((resolve,reject)=>{
+    if(file.size > MAX_UPLOAD_BYTES) return reject(new Error("File is too large (max 5 MB)"));
+    if(file.size === 0) return reject(new Error("The file is empty"));
+    const fr = new FileReader();
+    fr.onerror = ()=>reject(new Error("Couldn't read the file"));
+    fr.onload = ()=>resolve({ name:file.name, mime:file.type||"application/octet-stream", data:String(fr.result).split(",")[1] });
+    fr.readAsDataURL(file);
+  });
+}
+async function downloadFile(id, fallbackName){
+  try {
+    toast("Preparing download…");
+    const f = await api("files.get", { params:{ id } });
+    const bin = atob(f.data), bytes = new Uint8Array(bin.length);
+    for(let i=0;i<bin.length;i++) bytes[i] = bin.charCodeAt(i);
+    const url = URL.createObjectURL(new Blob([bytes], { type: "application/octet-stream" }));
+    const a = document.createElement("a");
+    a.href = url; a.download = f.name || fallbackName || "file";
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(()=>URL.revokeObjectURL(url), 4000);
+  } catch(err){ toast("Download failed: "+err.message, "neg"); }
+}
+
+/* ============================================================
+   FILES PAGE (shared library — every signed-in user can upload)
+   ============================================================ */
+async function renderFiles(){
+  const { files } = await api("files.list");
+  return `
+  <div class="card card-pad" style="margin-bottom:16px;">
+    <div class="card-head"><h3>Upload a file</h3><span style="font-size:12px;color:var(--muted);">Visible to everyone · max 5 MB · no executable/script files</span></div>
+    <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+      <input type="file" id="lib-file" style="font-size:13px;">
+      <button class="btn btn-teal" id="lib-upload-btn" onclick="uploadLibraryFile()">Upload</button>
+    </div>
+  </div>
+  <div class="card card-pad">
+    <div class="card-head"><h3>Shared files</h3><span style="font-size:12px;color:var(--muted);">${files.length} file${files.length===1?"":"s"}</span></div>
+    <div style="overflow-x:auto;">
+    <table>
+      <thead><tr><th>Name</th><th>Size</th><th>Uploaded by</th><th>When</th><th></th></tr></thead>
+      <tbody>
+      ${files.length ? files.map(f=>`
+        <tr>
+          <td style="font-weight:600;">📎 ${esc(f.name)}</td>
+          <td class="mono" style="font-size:12px;">${fmtSize(f.size)}</td>
+          <td>${esc(f.uploader_name)}</td>
+          <td class="mono" style="font-size:12px;">${esc(fmtStamp(f.created_at))}</td>
+          <td style="white-space:nowrap;">
+            <button class="btn btn-ghost" style="padding:6px 12px;font-size:12px;" onclick="downloadFile(${Number(f.id)})">Download</button>
+            ${(currentUser.isAdmin || f.uploader_id===currentUser.id) ? `<button class="btn btn-ghost" style="padding:6px 12px;font-size:12px;color:var(--coral);" onclick="deleteLibraryFile(${Number(f.id)})">Delete</button>` : ``}
+          </td>
+        </tr>`).join("") : `<tr><td colspan="5"><div class="empty-state">No files yet — upload the first one.</div></td></tr>`}
+      </tbody>
+    </table>
+    </div>
+  </div>`;
+}
+async function uploadLibraryFile(){
+  const input = document.getElementById('lib-file');
+  const btn = document.getElementById('lib-upload-btn');
+  if(!input.files.length){ toast("Choose a file first","neg"); return; }
+  btn.disabled = true; btn.textContent = "Uploading…";
+  try {
+    const file = await fileToPayload(input.files[0]);
+    await api("files.upload", { method:"POST", body:{ file } });
+    toast("File uploaded","pos");
+    document.getElementById('content').innerHTML = await renderFiles();
+  } catch(err){
+    toast("Upload failed: "+err.message,"neg");
+    btn.disabled = false; btn.textContent = "Upload";
+  }
+}
+async function deleteLibraryFile(id){
+  if(!confirm("Delete this file for everyone?")) return;
+  try {
+    await api("files.delete", { method:"POST", body:{ id } });
+    toast("File deleted","pos");
+    document.getElementById('content').innerHTML = await renderFiles();
+  } catch(err){ toast("Couldn't delete: "+err.message,"neg"); }
+}
+
+/* ============================================================
+   TEAM CHAT — "Everyone" channel + one-to-one messages
+   Polls the server every few seconds while the chat page is open.
+   ============================================================ */
+let chatChannel = null, chatLastId = 0, chatTimer = null, chatBusy = false, chatTick = 0;
+let chatChannelList = [], chatPendingFile = null, badgeTimer = null;
+
+function renderChatShell(){
+  return `
+  <div class="chat-wrap">
+    <div class="chat-list" id="chat-list"><div class="empty-state">Loading…</div></div>
+    <div class="chat-pane">
+      <div class="chat-head" id="chat-head">Select a conversation</div>
+      <div class="chat-msgs" id="chat-msgs"></div>
+      <div class="chat-compose">
+        <input type="file" id="chat-file" style="display:none" onchange="chatFileChosen()">
+        <button class="btn btn-ghost" title="Attach a file (max 5 MB)" onclick="document.getElementById('chat-file').click()">📎</button>
+        <span class="attach-pill" id="chat-attach"></span>
+        <input type="text" id="chat-input" maxlength="2000" placeholder="Type a message…" onkeydown="if(event.key==='Enter'){event.preventDefault();chatSend();}">
+        <button class="btn btn-teal" id="chat-send-btn" onclick="chatSend()">Send</button>
+      </div>
+    </div>
+  </div>`;
+}
+
+async function chatInit(){
+  chatChannel = null; chatLastId = 0; chatPendingFile = null; chatTick = 0;
+  try {
+    await chatRefreshChannels();
+    if(chatChannelList.length) await chatOpen(chatChannelList[0].id);
+  } catch(err){
+    const l = document.getElementById('chat-list');
+    if(l) l.innerHTML = `<div class="empty-state">Couldn't load chat.<br><span style="font-size:12px;">${esc(err.message)}</span></div>`;
+    return;
+  }
+  chatTimer = setInterval(chatPoll, 8000);
+}
+function stopChatPolling(){ if(chatTimer){ clearInterval(chatTimer); chatTimer = null; } }
+
+async function chatRefreshChannels(){
+  const { channels, totalUnread } = await api("chat.channels");
+  chatChannelList = channels;
+  setChatBadge(totalUnread);
+  const list = document.getElementById('chat-list');
+  if(!list) return;
+  list.innerHTML = channels.map(ch=>`
+    <div class="chat-item ${ch.id===chatChannel?'active':''}" onclick="chatOpen('${esc(ch.id)}')">
+      <div class="avatar" style="width:36px;height:36px;font-size:12px;background:${ch.type==='group'?'#16213E':esc(ch.color||'#6C7488')}">${ch.type==='group'?'👥':esc(initials(ch.name))}</div>
+      <div class="meta">
+        <div class="nm"><span>${esc(ch.name)}</span>${ch.unread && ch.id!==chatChannel ? `<span class="nav-badge" style="margin:0">${ch.unread}</span>` : ``}</div>
+        <div class="pv">${ch.lastBody ? esc(ch.lastBody) : (ch.type==='dm' ? esc(ch.role||'') : 'Everyone in the company')}</div>
+      </div>
+    </div>`).join("");
+}
+
+async function chatOpen(id){
+  chatChannel = id; chatLastId = 0;
+  const ch = chatChannelList.find(c=>c.id===id);
+  const head = document.getElementById('chat-head');
+  if(head) head.textContent = ch ? (ch.type==='group' ? "Everyone" : ch.name+(ch.role?" · "+ch.role:"")) : "Chat";
+  const box = document.getElementById('chat-msgs');
+  if(box) box.innerHTML = "";
+  await chatPoll(true);
+  chatRefreshChannels().catch(()=>{});
+  const inp = document.getElementById('chat-input'); if(inp) inp.focus();
+}
+
+function chatMsgHTML(m){
+  const mine = m.sender_id === currentUser.id;
+  const f = m.file;
+  return `<div class="msg ${mine?'me':''}" data-id="${m.id}">
+    ${mine ? `` : `<div class="who">${esc(m.sender_name)}</div>`}
+    <div class="bubble">${m.body ? esc(m.body) : ``}${f ? (f.removed
+      ? `<div><span class="file-chip removed">📎 (file removed)</span></div>`
+      : `<div><button class="file-chip" onclick="downloadFile(${Number(f.id)})">📎 ${esc(f.name)} <span style="opacity:.7">· ${fmtSize(f.size)}</span></button></div>`) : ``}</div>
+    <div class="ts">${esc(fmtStamp(m.created_at))}</div>
+  </div>`;
+}
+
+async function chatPoll(initial){
+  if(chatBusy || !chatChannel || currentPage!=='chat') return;
+  if(document.hidden && !initial) return;
+  chatBusy = true;
+  const channelAtStart = chatChannel;
+  try {
+    const { messages } = await api("chat.messages", { params:{ channel: channelAtStart, after: chatLastId } });
+    if(channelAtStart !== chatChannel) return;       // user switched conversation mid-request
+    const box = document.getElementById('chat-msgs');
+    if(box && messages.length){
+      const nearBottom = box.scrollHeight - box.scrollTop - box.clientHeight < 80;
+      box.insertAdjacentHTML('beforeend', messages.map(chatMsgHTML).join(""));
+      chatLastId = messages[messages.length-1].id;
+      if(initial || nearBottom) box.scrollTop = box.scrollHeight;
+      if(messages.some(m=>m.sender_id!==currentUser.id)){
+        api("chat.markRead", { method:"POST", body:{ channel: channelAtStart, lastId: chatLastId } })
+          .then(()=>chatRefreshChannels()).catch(()=>{});
+      }
+    } else if(box && chatLastId===0 && !box.querySelector('.msg')){
+      box.innerHTML = `<div class="empty-state">No messages yet — say hello 👋</div>`;
+    }
+    if(box && messages.length){ const e = box.querySelector('.empty-state'); if(e) e.remove(); }
+    if(++chatTick % 4 === 0) chatRefreshChannels().catch(()=>{});
+  } catch(err){
+    if(initial) toast("Couldn't load messages: "+err.message,"neg");
+  } finally { chatBusy = false; }
+}
+
+function chatFileChosen(){
+  const f = document.getElementById('chat-file').files[0];
+  const pill = document.getElementById('chat-attach');
+  if(!f){ chatPendingFile = null; pill.classList.remove('show'); return; }
+  if(f.size > MAX_UPLOAD_BYTES){ toast("File is too large (max 5 MB)","neg"); document.getElementById('chat-file').value=""; return; }
+  chatPendingFile = f;
+  pill.textContent = "📎 "+f.name+" ("+fmtSize(f.size)+")  ✕";
+  pill.title = "Click to remove";
+  pill.onclick = ()=>{ chatPendingFile=null; document.getElementById('chat-file').value=""; pill.classList.remove('show'); };
+  pill.classList.add('show');
+}
+
+async function chatSend(){
+  if(!chatChannel) return;
+  const inp = document.getElementById('chat-input'), btn = document.getElementById('chat-send-btn');
+  const body = inp.value.trim();
+  if(!body && !chatPendingFile) return;
+  btn.disabled = true; btn.textContent = chatPendingFile ? "Uploading…" : "Sending…";
+  try {
+    const payload = { channel: chatChannel, body };
+    if(chatPendingFile) payload.file = await fileToPayload(chatPendingFile);
+    await api("chat.send", { method:"POST", body: payload });
+    inp.value = ""; chatPendingFile = null;
+    document.getElementById('chat-file').value = "";
+    document.getElementById('chat-attach').classList.remove('show');
+    await chatPoll(true);
+    const box = document.getElementById('chat-msgs'); if(box) box.scrollTop = box.scrollHeight;
+    chatRefreshChannels().catch(()=>{});
+  } catch(err){
+    toast("Couldn't send: "+err.message,"neg");
+  } finally { btn.disabled = false; btn.textContent = "Send"; inp.focus(); }
+}
+
+/* unread badge on the sidebar (checked once a minute) */
+function setChatBadge(n){
+  const b = document.getElementById('chat-badge'); if(!b) return;
+  b.textContent = n > 99 ? "99+" : n; b.style.display = n > 0 ? 'inline-block' : 'none';
+}
+async function badgeTick(){
+  if(!currentUser || document.hidden) return;
+  try { const { totalUnread } = await api("chat.channels"); setChatBadge(totalUnread); } catch {}
+}
+function startBadgePolling(){ stopBadgePolling(); badgeTick(); badgeTimer = setInterval(badgeTick, 60000); }
+function stopBadgePolling(){ if(badgeTimer){ clearInterval(badgeTimer); badgeTimer = null; } setChatBadge(0); }
 
 // small login-screen ring decoration
 document.getElementById('login-rings').innerHTML = [
